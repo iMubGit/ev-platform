@@ -646,3 +646,31 @@ async def test_login_rejects_oversized_credentials_with_422(client, monkeypatch)
 
     assert long_password.status_code == 422
     assert long_username.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_wrong_username_still_runs_password_verification(client, monkeypatch):
+    # Skipping the bcrypt check for unknown usernames would leak, via response
+    # time, whether the username exists.
+    from app.interfaces.api.routes import auth as auth_routes
+
+    monkeypatch.setattr(
+        settings,
+        "admin_password_hash",
+        hash_password("Unit-test-only-strong-password-42!"),
+    )
+    calls = []
+
+    def spy(plain_password, hashed_password):
+        calls.append(plain_password)
+        return True  # even a matching password must not rescue a wrong username
+
+    monkeypatch.setattr(auth_routes, "verify_password", spy)
+
+    response = await client.post(
+        "/auth/token",
+        json={"username": "not-the-admin", "password": "anything"},
+    )
+
+    assert response.status_code == 401
+    assert calls == ["anything"]

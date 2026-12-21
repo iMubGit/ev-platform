@@ -1,3 +1,5 @@
+import hmac
+
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
@@ -60,10 +62,17 @@ async def login(request: Request, credentials: LoginRequest):
             detail="Administrator login is not configured",
         )
 
-    if credentials.username != settings.admin_username or not verify_password(
+    # Always run the password check, then compare the username in constant time,
+    # so response time does not reveal whether the username exists.
+    password_ok = verify_password(
         credentials.password,
         settings.admin_password_hash,
-    ):
+    )
+    username_ok = hmac.compare_digest(
+        credentials.username.encode("utf-8"),
+        settings.admin_username.encode("utf-8"),
+    )
+    if not (username_ok and password_ok):
         await record_failed_login(credentials.username)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
