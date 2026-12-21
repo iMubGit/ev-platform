@@ -76,7 +76,7 @@ async def get_charger(
 @router.delete("/{charger_id}", status_code=204)
 async def delete_charger(
     charger_id: UUID,
-    current_user: str = Depends(get_current_user),
+    current_user: str = Depends(require_admin),
     repo: InMemoryChargerRepository = Depends(get_charger_repo),
 ):
     charger = await repo.get_by_id(charger_id)

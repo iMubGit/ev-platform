@@ -607,3 +607,42 @@ async def test_cloudflare_outage_blocks_password_check(client, monkeypatch):
     )
 
     assert response.status_code == 503
+
+
+@pytest.mark.asyncio
+async def test_login_with_password_over_bcrypt_limit_is_401_not_500(
+    client, monkeypatch
+):
+    monkeypatch.setattr(
+        settings,
+        "admin_password_hash",
+        hash_password("Unit-test-only-strong-password-42!"),
+    )
+
+    response = await client.post(
+        "/auth/token",
+        json={"username": settings.admin_username, "password": "a" * 100},
+    )
+
+    assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_login_rejects_oversized_credentials_with_422(client, monkeypatch):
+    monkeypatch.setattr(
+        settings,
+        "admin_password_hash",
+        hash_password("Unit-test-only-strong-password-42!"),
+    )
+
+    long_password = await client.post(
+        "/auth/token",
+        json={"username": settings.admin_username, "password": "a" * 5000},
+    )
+    long_username = await client.post(
+        "/auth/token",
+        json={"username": "u" * 5000, "password": "wrong-password"},
+    )
+
+    assert long_password.status_code == 422
+    assert long_username.status_code == 422

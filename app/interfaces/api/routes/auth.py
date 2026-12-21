@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.captcha import verify_turnstile_token
 from app.core.config import settings
@@ -16,8 +16,8 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 class LoginRequest(BaseModel):
-    username: str
-    password: str
+    username: str = Field(max_length=256)
+    password: str = Field(max_length=256)
     captcha_token: str | None = None
 
 
