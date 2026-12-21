@@ -17,3 +17,11 @@ def test_verify_password_accepts_existing_bcrypt_hashes():
 
     assert verify_password("existing-admin-password", legacy_hash)
     assert not verify_password("wrong-password", legacy_hash)
+
+
+def test_verify_password_rejects_passwords_over_bcrypt_limit_without_raising():
+    # bcrypt 5.x raises for inputs over 72 bytes; that must read as "wrong password".
+    hashed_password = hash_password("correct-horse-battery-staple")
+
+    assert verify_password("a" * 73, hashed_password) is False
+    assert verify_password("a" * 5000, hashed_password) is False

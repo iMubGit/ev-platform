@@ -75,3 +75,38 @@ async def test_invalid_charger_request_keeps_fastapi_422_response():
     assert response.status_code == 422
     assert response.json()["detail"]
 
+
+
+@pytest.mark.asyncio
+async def test_authenticated_non_admin_cannot_delete_charger():
+    admin_token = create_access_token(subject=str(settings.admin_user_id))
+    other_token = create_access_token(subject=str(uuid4()))
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+    ) as client:
+        created = await client.post(
+            "/chargers/",
+            json={"serial_number": f"DEL-{uuid4()}", "location": "Osogbo"},
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        charger_id = created.json()["id"]
+
+        denied = await client.delete(
+            f"/chargers/{charger_id}",
+            headers={"Authorization": f"Bearer {other_token}"},
+        )
+        still_there = await client.get(
+            f"/chargers/{charger_id}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        deleted = await client.delete(
+            f"/chargers/{charger_id}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+
+    assert denied.status_code == 403
+    assert denied.json()["detail"] == "Administrator permission required"
+    assert still_there.status_code == 200
+    assert deleted.status_code == 204

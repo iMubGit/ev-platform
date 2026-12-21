@@ -4,6 +4,7 @@ from uuid import UUID
 
 from jose import JWTError, jwt
 from pwdlib import PasswordHash
+from pwdlib.exceptions import PwdlibError
 from pwdlib.hashers.bcrypt import BcryptHasher
 
 from app.core.config import settings
@@ -18,8 +19,15 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plain password against a hashed password."""
-    return password_hash.verify(plain_password, hashed_password)
+    """Verify a plain password against a hashed password.
+
+    Any hashing-library error (for example a password over bcrypt's 72-byte
+    limit) means the password cannot match, so it is treated as a failed check.
+    """
+    try:
+        return password_hash.verify(plain_password, hashed_password)
+    except PwdlibError:
+        return False
 
 
 def create_access_token(
