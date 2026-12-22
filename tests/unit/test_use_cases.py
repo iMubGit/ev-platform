@@ -64,7 +64,7 @@ def telemetry_use_case(charger_repo, telemetry_repo):
 
 @pytest.mark.asyncio
 async def test_start_charging_success(start_use_case, charger_repo):
-    charger = Charger.create("SN-001", "Lagos Island")
+    charger = Charger.create("SN-001", "Lagos Island", 400.0, 32.0)
     await charger_repo.save(charger)
     result = await start_use_case.execute(
         StartChargingInput(charger_id=charger.id, user_id=uuid4())
@@ -83,7 +83,7 @@ async def test_start_charging_charger_not_found(start_use_case):
 
 @pytest.mark.asyncio
 async def test_start_charging_charger_not_available(start_use_case, charger_repo):
-    charger = Charger.create("SN-001", "Lagos Island")
+    charger = Charger.create("SN-001", "Lagos Island", 400.0, 32.0)
     await charger_repo.save(charger)
     await start_use_case.execute(
         StartChargingInput(charger_id=charger.id, user_id=uuid4())
@@ -96,7 +96,7 @@ async def test_start_charging_charger_not_available(start_use_case, charger_repo
 
 @pytest.mark.asyncio
 async def test_stop_charging_success(start_use_case, stop_use_case, charger_repo):
-    charger = Charger.create("SN-001", "Lagos Island")
+    charger = Charger.create("SN-001", "Lagos Island", 400.0, 32.0)
     await charger_repo.save(charger)
     owner_id = uuid4()
     start_result = await start_use_case.execute(
@@ -117,7 +117,7 @@ async def test_stop_charging_success(start_use_case, stop_use_case, charger_repo
 async def test_stop_charging_rejects_another_users_session(
     start_use_case, stop_use_case, charger_repo, session_repo
 ):
-    charger = Charger.create("SN-SEC-001", "Osogbo")
+    charger = Charger.create("SN-SEC-001", "Osogbo", 400.0, 32.0)
     await charger_repo.save(charger)
 
     owner_id = uuid4()
@@ -156,7 +156,7 @@ async def test_stop_charging_session_not_found(stop_use_case):
 
 @pytest.mark.asyncio
 async def test_ingest_telemetry_success(telemetry_use_case, charger_repo):
-    charger = Charger.create("SN-001", "Lagos Island")
+    charger = Charger.create("SN-001", "Lagos Island", 400.0, 32.0)
     await charger_repo.save(charger)
     result = await telemetry_use_case.execute(
         IngestTelemetryInput(

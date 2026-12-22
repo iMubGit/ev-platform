@@ -20,7 +20,7 @@ async def test_configured_administrator_can_register_charger():
     ) as client:
         response = await client.post(
             "/chargers/",
-            json={"serial_number": serial_number, "location": "Osogbo"},
+            json={"serial_number": serial_number, "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -46,7 +46,7 @@ async def test_authenticated_non_admin_cannot_register_charger():
     ) as client:
         response = await client.post(
             "/chargers/",
-            json={"serial_number": serial_number, "location": "Osogbo"},
+            json={"serial_number": serial_number, "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers={"Authorization": f"Bearer {token}"},
         )
 
@@ -88,7 +88,7 @@ async def test_authenticated_non_admin_cannot_delete_charger():
     ) as client:
         created = await client.post(
             "/chargers/",
-            json={"serial_number": f"DEL-{uuid4()}", "location": "Osogbo"},
+            json={"serial_number": f"DEL-{uuid4()}", "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         charger_id = created.json()["id"]

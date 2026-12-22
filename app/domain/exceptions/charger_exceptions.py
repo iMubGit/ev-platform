@@ -14,3 +14,8 @@ class ChargerNotAvailableError(BusinessRuleViolationError):
 class ChargerNotChargingError(BusinessRuleViolationError):
     """Raised when a charger is not in CHARGING state."""
     pass
+
+
+class InvalidChargerRatingError(BusinessRuleViolationError):
+    """Raised when a charger is registered with an impossible voltage or current rating."""
+    pass

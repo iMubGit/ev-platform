@@ -5,7 +5,10 @@ from app.application.use_cases import (
     IngestTelemetryUseCase,
     IngestTelemetryInput,
 )
-from app.domain.exceptions import TelemetryChargerNotFoundError
+from app.domain.exceptions import (
+    InvalidTelemetryError,
+    TelemetryChargerNotFoundError,
+)
 from app.interfaces.api.dependencies import get_current_user
 from app.interfaces.api.schemas import (
     TelemetryIngestRequest,
@@ -37,3 +40,5 @@ async def ingest_telemetry(
         )
     except TelemetryChargerNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    except InvalidTelemetryError as e:
+        raise HTTPException(status_code=422, detail=str(e))

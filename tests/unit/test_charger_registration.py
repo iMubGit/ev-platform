@@ -30,17 +30,17 @@ async def test_registration_rejects_duplicate_serial_but_accepts_new_serial(
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         first = await client.post(
             "/chargers/",
-            json={"serial_number": "CH-001", "location": "Osogbo"},
+            json={"serial_number": "CH-001", "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers=admin_headers(),
         )
         duplicate = await client.post(
             "/chargers/",
-            json={"serial_number": "CH-001", "location": "Ile-Ife"},
+            json={"serial_number": "CH-001", "location": "Ile-Ife", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers=admin_headers(),
         )
         second = await client.post(
             "/chargers/",
-            json={"serial_number": "CH-002", "location": "Ile-Ife"},
+            json={"serial_number": "CH-002", "location": "Ile-Ife", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers=admin_headers(),
         )
 
@@ -60,7 +60,7 @@ async def test_registration_rejects_duplicate_serial_but_accepts_new_serial(
 async def test_registration_rejects_empty_or_whitespace_only_fields(
     isolated_charger_repo, field, blank_value
 ):
-    payload = {"serial_number": f"CH-{uuid4()}", "location": "Osogbo"}
+    payload = {"serial_number": f"CH-{uuid4()}", "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0}
     payload[field] = blank_value
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
@@ -77,7 +77,7 @@ async def test_registration_requires_authentication(isolated_charger_repo):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post(
             "/chargers/",
-            json={"serial_number": f"CH-{uuid4()}", "location": "Osogbo"},
+            json={"serial_number": f"CH-{uuid4()}", "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
         )
 
     assert response.status_code == 401
@@ -93,7 +93,7 @@ async def test_registration_response_contains_id_serial_location_and_available_s
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.post(
             "/chargers/",
-            json={"serial_number": serial_number, "location": "Osogbo"},
+            json={"serial_number": serial_number, "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
             headers=admin_headers(),
         )
 

@@ -7,6 +7,7 @@ from app.domain.exceptions.charger_exceptions import (
     ChargerNotFoundError,
     ChargerNotAvailableError,
     ChargerNotChargingError,
+    InvalidChargerRatingError,
 )
 from app.domain.exceptions.session_exceptions import (
     SessionNotFoundError,
@@ -25,6 +26,7 @@ __all__ = [
     "ChargerNotFoundError",
     "ChargerNotAvailableError",
     "ChargerNotChargingError",
+    "InvalidChargerRatingError",
     "SessionNotFoundError",
     "SessionAlreadyStoppedError",
     "InvalidEnergyValueError",
