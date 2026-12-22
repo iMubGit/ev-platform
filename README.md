@@ -166,6 +166,7 @@ The unit tests cover domain rules, use cases, and API authentication boundaries.
 ## Known limitations
 
 - The configured administrator is a single demo account; user registration, roles, and fine-grained permissions are not implemented.
+- Telemetry readings are checked for finite values inside fixed limits (voltage 0 to 1000 V, current 0 to 500 A, temperature -40 to 150 C). These limits are prototype assumptions, and passing the check does not make a reading trustworthy, because the sender is not yet identified as a specific charger.
 - Telemetry currently accepts the configured JWT. A real charger deployment should use separate device credentials per charger, not a shared administrator token.
 - Repositories are in-memory. Data is lost when the application process restarts.
 - A persistent database, production deployment configuration, monitoring, and operational controls are still required before real-world use.

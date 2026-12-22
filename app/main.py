@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.interfaces.api.routes import (
@@ -20,6 +22,17 @@ app = FastAPI(
 
 
 # Global exception handlers
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request, exc):
+    # Leave out the rejected input: values like NaN are not valid JSON, so echoing
+    # them back would crash the error response itself.
+    errors = [
+        {key: value for key, value in error.items() if key not in ("input", "ctx")}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": jsonable_encoder(errors)})
+
+
 @app.exception_handler(EntityNotFoundError)
 async def not_found_handler(request, exc):
     return JSONResponse(status_code=404, content={"detail": str(exc)})

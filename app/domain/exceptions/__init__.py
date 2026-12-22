@@ -15,6 +15,7 @@ from app.domain.exceptions.session_exceptions import (
 )
 from app.domain.exceptions.telemetry_exceptions import (
     TelemetryChargerNotFoundError,
+    InvalidTelemetryError,
 )
 
 __all__ = [
@@ -28,4 +29,5 @@ __all__ = [
     "SessionAlreadyStoppedError",
     "InvalidEnergyValueError",
     "TelemetryChargerNotFoundError",
+    "InvalidTelemetryError",
 ]
