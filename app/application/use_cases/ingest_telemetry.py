@@ -40,7 +40,10 @@ class IngestTelemetryUseCase:
                 f"Charger {input.charger_id} not found"
             )
 
-        # 2. Create telemetry event
+        # 2. Reject readings this charger cannot physically produce
+        charger.ensure_reading_within_rating(input.voltage, input.current)
+
+        # 3. Create telemetry event
         event = TelemetryEvent(
             charger_id=input.charger_id,
             timestamp=datetime.utcnow(),
@@ -49,10 +52,10 @@ class IngestTelemetryUseCase:
             temperature=input.temperature,
         )
 
-        # 3. Persist the event
+        # 4. Persist the event
         await self.telemetry_repo.save(event)
 
-        # 4. Return output
+        # 5. Return output
         return IngestTelemetryOutput(
             event_id=event.id,
             charger_id=event.charger_id,

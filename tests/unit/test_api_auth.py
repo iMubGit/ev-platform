@@ -45,7 +45,7 @@ PROTECTED_REQUESTS = [
     (
         "POST",
         "/chargers/",
-        {"serial_number": "AUTH-001", "location": "Osogbo"},
+        {"serial_number": "AUTH-001", "location": "Osogbo", "max_voltage_v": 400.0, "max_current_a": 32.0},
     ),
     ("GET", "/chargers/", None),
     ("GET", f"/chargers/{uuid4()}", None),

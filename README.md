@@ -109,7 +109,7 @@ Authorization: Bearer <token>
 curl -X POST http://127.0.0.1:8000/chargers/ \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"serial_number": "EV-1001", "location": "Abidjan"}'
+  -d '{"serial_number": "EV-1001", "location": "Abidjan", "max_voltage_v": 400, "max_current_a": 32}'
 ```
 
 3. Start a charging session:
@@ -166,6 +166,7 @@ The unit tests cover domain rules, use cases, and API authentication boundaries.
 ## Known limitations
 
 - The configured administrator is a single demo account; user registration, roles, and fine-grained permissions are not implemented.
+- Each charger is registered with its maximum voltage and current. A telemetry reading is rejected if it is not a real, non-negative number, if the temperature is outside -40 to 150 C, or if voltage or current is more than 20% above that charger's rating. The 20% margin and the temperature limits are assumptions. Passing these checks does not make a reading trustworthy, because the sender is not yet identified as a specific charger.
 - Telemetry currently accepts the configured JWT. A real charger deployment should use separate device credentials per charger, not a shared administrator token.
 - Repositories are in-memory. Data is lost when the application process restarts.
 - A persistent database, production deployment configuration, monitoring, and operational controls are still required before real-world use.

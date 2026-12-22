@@ -27,12 +27,16 @@ async def create_charger(
     charger = Charger.create(
         serial_number=request.serial_number,
         location=request.location,
+        max_voltage_v=request.max_voltage_v,
+        max_current_a=request.max_current_a,
     )
     await repo.save(charger)
     return ChargerResponse(
         id=charger.id,
         serial_number=charger.serial_number,
         location=charger.location,
+        max_voltage_v=charger.max_voltage_v,
+        max_current_a=charger.max_current_a,
         status=charger.status,
     )
 
@@ -50,6 +54,8 @@ async def list_chargers(
             id=c.id,
             serial_number=c.serial_number,
             location=c.location,
+            max_voltage_v=c.max_voltage_v,
+            max_current_a=c.max_current_a,
             status=c.status,
         )
         for c in chargers
@@ -69,6 +75,8 @@ async def get_charger(
         id=charger.id,
         serial_number=charger.serial_number,
         location=charger.location,
+        max_voltage_v=charger.max_voltage_v,
+        max_current_a=charger.max_current_a,
         status=charger.status,
     )
 
