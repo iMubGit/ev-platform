@@ -34,7 +34,7 @@ Interfaces     → FastAPI routes, schemas, dependency injection
 | Layer | Technology |
 |---|---|
 | API | FastAPI + Pydantic |
-| Auth | python-jose + pwdlib (bcrypt password hashing) |
+| Auth | PyJWT + pwdlib (bcrypt password hashing) |
 | Database | In-memory repositories (persistent database not yet connected) |
 | Testing | pytest + pytest-asyncio + HTTPX |
 | CI | GitHub Actions |
@@ -51,7 +51,7 @@ python -m venv venv
 # macOS/Linux: source venv/bin/activate
 
 pip install -e .
-pip install pydantic-settings "python-jose[cryptography]" "pwdlib[bcrypt]" httpx pytest pytest-asyncio
+pip install httpx pytest pytest-asyncio
 
 # Create your local environment file
 cp .env.example .env

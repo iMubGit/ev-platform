@@ -6,7 +6,34 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: "ci-only-secret-key-for-tests-not-for-production-42"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools
+          pip install -e .
+          pip install pip-audit
+
+      # Fails the build when an installed dependency has a known vulnerability.
+      - name: Check dependencies for known vulnerabilities
+        run: pip-audit --skip-editable
+
   test:
     runs-on: ubuntu-latest
     env:

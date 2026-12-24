@@ -12,7 +12,7 @@ dependencies = [
     "pydantic-settings",
     "redis",
     "httpx",
-    "python-jose[cryptography]",
+    "PyJWT",
     "pwdlib[bcrypt]",
 ]
 

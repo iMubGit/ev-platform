@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from uuid import UUID
 
-from jose import JWTError, jwt
+import jwt
 from pwdlib import PasswordHash
 from pwdlib.exceptions import PwdlibError
 from pwdlib.hashers.bcrypt import BcryptHasher
@@ -35,17 +35,16 @@ def create_access_token(
     expires_delta: Optional[timedelta] = None,
 ) -> str:
     """Create a JWT access token."""
+    now = datetime.now(timezone.utc)
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = now + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(
-            minutes=settings.access_token_expire_minutes
-        )
+        expire = now + timedelta(minutes=settings.access_token_expire_minutes)
 
     payload = {
         "sub": subject,
         "exp": expire,
-        "iat": datetime.utcnow(),
+        "iat": now,
     }
 
     return jwt.encode(
@@ -65,10 +64,8 @@ def decode_access_token(token: str) -> Optional[str]:
             token,
             settings.secret_key,
             algorithms=[settings.algorithm],
+            options={"require": ["exp", "sub"]},
         )
-        subject: str = payload.get("sub")
-        if subject is None:
-            return None
-        return subject
-    except JWTError:
+        return payload["sub"]
+    except jwt.InvalidTokenError:
         return None
